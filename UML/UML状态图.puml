@@ -26,8 +26,8 @@ PendingReview --> Published : 管理员审核通过
 PendingReview --> Rejected : 管理员审核驳回并记录原因
 Rejected --> PendingReview : 组织者修改后重新提交审核
 
-Draft --> Cancelled : 组织者取消活动
-PendingReview --> Cancelled : 组织者取消活动或管理员处置
+Draft --> Cancelled : 组织者取消活动或组织者账号禁用
+PendingReview --> Cancelled : 组织者取消、管理员处置\n或组织者账号禁用
 Published --> Cancelled : 组织者取消、管理员强制下架\n或组织者账号禁用
 
 Published --> Ended : 系统根据活动结束自动流转

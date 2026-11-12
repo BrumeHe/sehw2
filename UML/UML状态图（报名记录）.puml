@@ -1,0 +1,62 @@
+@startuml
+title 报名记录状态图
+
+left to right direction
+skinparam shadowing false
+skinparam state {
+    BackgroundColor #FFFFFF
+    BorderColor #444444
+}
+skinparam note {
+    BackgroundColor #FFF8DC
+    BorderColor #999999
+}
+
+state "报名成功" as Registered
+state "候补中" as Waiting
+state "已取消" as Cancelled
+state "已签到" as CheckedIn
+state "缺席" as Absent
+
+[*] --> Registered : 报名时有名额\n创建报名成功记录
+[*] --> Waiting : 票种已满且候补未满\n创建候补记录
+
+Waiting --> Registered : 名额释放后按顺序递补\n且在30分钟内确认
+Waiting --> Cancelled : 主动取消候补、递补超时未确认\n活动取消或活动结束清理
+
+Registered --> CheckedIn : 动态二维码或学号\n首次有效核销
+Registered --> Cancelled : 活动开始前24小时以上主动取消\n或活动取消、组织者禁用等联动
+Registered --> Absent : 活动结束24小时后仍未签到
+
+Cancelled --> [*] : 终态，历史记录保留
+CheckedIn --> [*] : 终态，不可取消
+Absent --> [*] : 终态，仅记录缺席
+
+note top of Waiting
+    候补人数不得超过票种容量的50%。
+    递补成功后发送站内通知；
+    30分钟未确认则取消并顺延给下一位。
+end note
+
+note bottom of Registered
+    活动开始前24小时内不得主动取消。
+    已签到后绝对禁止取消。
+end note
+
+note bottom of CheckedIn
+    重复核验只提示首次签到时间并记录异常日志，
+    不更新签到时间，也不改变当前状态。
+end note
+
+note bottom of Cancelled
+    已取消记录不能恢复。
+    重新报名应创建新的有效报名记录。
+end note
+
+legend bottom
+    所有状态变更均由后端校验并留痕。
+    已取消、已签到、缺席均为终态，不得再转为其他状态。
+    活动取消、组织者禁用和活动结束清理等批量变更须保证事务一致性与幂等。
+endlegend
+
+@enduml
